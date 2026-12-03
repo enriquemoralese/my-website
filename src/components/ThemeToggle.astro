@@ -49,12 +49,68 @@
 			<path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"></path>
 			<path d="M19 11h2m-1 -1v2"></path>
 		</svg>
+		<img alt="" aria-hidden="true" class="tema-foto tema-foto-sol" src="/astro-sol.png" />
+		<img alt="" aria-hidden="true" class="tema-foto tema-foto-luna" src="/astro-luna.png" />
 	</button>
 </theme-toggle>
+
+<style is:global>
+	/* Modo fotos reales (tecla "e"): sol y luna de la NASA en lugar de los íconos */
+	.tema-foto {
+		display: none;
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin: -1.25rem 0 0 -1.25rem;
+		object-fit: contain;
+	}
+	.fotos-reales .tema-foto {
+		display: block;
+	}
+	.fotos-reales theme-toggle svg {
+		display: none;
+	}
+	.fotos-reales theme-toggle button {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+	html:not([data-theme="dark"]) .tema-foto-luna,
+	html[data-theme="dark"] .tema-foto-sol {
+		visibility: hidden;
+	}
+	.tema-foto-sol {
+		filter: drop-shadow(0 0 5px rgb(255 140 0 / 0.6));
+	}
+	.tema-foto-luna {
+		filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.35));
+	}
+	/* Anillo de foco redondo y discreto (solo al navegar con Tab) */
+	theme-toggle button:focus-visible {
+		outline: 2px solid color-mix(in oklch, currentColor 60%, transparent);
+		outline-offset: 2px;
+		border-radius: 9999px;
+	}
+</style>
 
 <script>
 	// Note that if you fire the theme-change event outside of this component, it will not be reflected in the button's aria-checked attribute. You will need to add an event listener if you want that.
 	import { rootInDarkMode } from "@/utils/domElement";
+
+	const root = document.documentElement;
+
+	// Tecla "e": activa o desactiva las fotos reales (menos al escribir en un campo)
+	document.addEventListener("keydown", (e) => {
+		if (e.key !== "e" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+		if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+		// quita el foco del botón para que Chrome no dibuje el anillo azul al usar la tecla
+		if (document.activeElement?.closest("theme-toggle")) (document.activeElement as HTMLElement).blur();
+		const activo = root.classList.toggle("fotos-reales");
+		try {
+			localStorage.setItem("fotos-reales", activo ? "1" : "0");
+		} catch {}
+	});
 
 	class ThemeToggle extends HTMLElement {
 		constructor() {
