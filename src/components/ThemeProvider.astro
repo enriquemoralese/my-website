@@ -3,8 +3,9 @@
 	const lightModePref = window.matchMedia("(prefers-color-scheme: light)");
 
 	function getUserPref() {
-		const storedTheme = typeof localStorage !== "undefined" && localStorage.getItem("theme");
-		return storedTheme || (lightModePref.matches ? "light" : "dark");
+		// Al abrir, el sitio empieza en modo claro; si la persona elige otro tema, se recuerda en "tema"
+		const storedTheme = typeof localStorage !== "undefined" && localStorage.getItem("tema");
+		return storedTheme || "light";
 	}
 
 	function updateThemeColorMeta(theme, immediate = false) {
@@ -41,7 +42,7 @@
 		root.setAttribute("data-theme", newTheme);
 
 		if (typeof localStorage !== "undefined") {
-			localStorage.setItem("theme", newTheme);
+			localStorage.setItem("tema", newTheme);
 		}
 	}
 

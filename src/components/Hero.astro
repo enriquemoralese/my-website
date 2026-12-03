@@ -94,9 +94,10 @@ const todas = [
 	.hero .hero-foto.activa:not(.cargada) {
 		opacity: 0;
 	}
-	/* La que entra en la rotación se dibuja encima de la que sale */
+	/* La que entra en la rotación se dibuja encima de la que sale, con un fundido más lento */
 	.hero-foto.entrando {
 		z-index: 3;
+		transition-duration: 1500ms;
 	}
 	:global(html.layout-clasico) .hero-foto {
 		object-position: 50% var(--pos-clasico);
@@ -144,8 +145,8 @@ const todas = [
 </style>
 
 <script>
-	const INTERVALO = 20_000;
-	const FUNDIDO = 600;
+	const INTERVALO = 30_000;
+	const FUNDIDO = 1500;
 
 	function siguiente() {
 		const grupo = document.documentElement.dataset.theme === "dark" ? "noche" : "dia";
