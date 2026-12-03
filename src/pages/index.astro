@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import PostPreview from "@/components/blog/PostPreview.astro";
+import { fotosHome } from "@/data/fotos";
 import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
@@ -19,19 +20,28 @@ const pinnedPosts = allPostsByDate
 	.take(MAX_PINNED_POSTS)
 	.toArray();
 
+const recientes = allPostsByDate.slice(0, 3);
 ---
 
-<PageLayout meta={{ title: "Home", ogImage: "/social-card.png?v=2" }}>
-	<section>
-		<img
-			src="/hero.jpg"
-			alt="Enrique Morales"
-			class="mx-auto h-[400px] w-full object-cover object-bottom sm:h-[700px]"
-		/>
-	</section>
+<PageLayout
+	hero={{ fotos: fotosHome, altura: "completa", enColumnaClasico: true }}
+	meta={{ title: "Home", ogImage: "/social-card.png?v=2" }}
+>
+	<div slot="sobre-hero">
+		<h2 class="mb-3 text-xs font-semibold tracking-widest uppercase opacity-80">Latest Posts</h2>
+		<ul class="space-y-2" role="list">
+			{
+				recientes.map((p) => (
+					<li class="flex flex-wrap gap-x-4 text-sm sm:text-base">
+						<PostPreview post={p} />
+					</li>
+				))
+			}
+		</ul>
+	</div>
 	{
 		pinnedPosts.length > 0 && (
-			<section class="mt-16">
+			<section class="solo-sin-hero mt-16">
 				<h2 class="title mb-6 text-xl">Pinned Posts</h2>
 				<ul class="space-y-4" role="list">
 					{pinnedPosts.map((p) => (
@@ -43,7 +53,8 @@ const pinnedPosts = allPostsByDate
 			</section>
 		)
 	}
-	<section class="mt-16">
+	{/* Con la foto a pantalla completa, los posts y el footer van sobre la foto; esto queda para la tecla "r" */}
+	<section class="solo-sin-hero mt-16">
 		<h2 class="title text-accent mb-6 text-xl"><a href="/posts/">Posts</a></h2>
 		<ul class="space-y-4" role="list">
 			{

@@ -1,0 +1,56 @@
+---
+// Prueba temporal: elegir qué parte de cada foto del home se ve. Solo se muestra en `astro dev`.
+---
+
+<div
+	id="ht-panel"
+	class="fixed right-4 bottom-4 z-50 flex w-64 flex-col gap-2 rounded-lg border border-white/20 bg-black/75 p-3 text-xs text-white backdrop-blur"
+>
+	<p class="font-bold">Encuadre (0% arriba, 100% abajo)</p>
+	<p id="ht-nombre" class="text-white/70"></p>
+	<label class="flex flex-col gap-1">
+		<span>Posición: <b id="ht-valor"></b></span>
+		<input id="ht-slider" max="100" min="0" type="range" />
+	</label>
+	<button
+		id="ht-siguiente"
+		class="cursor-pointer rounded border border-white/30 px-2 py-1 hover:bg-white/10"
+		type="button"
+	>
+		Siguiente foto →
+	</button>
+	<p class="text-white/60">Cambia de tema para encuadrar las fotos del otro grupo.</p>
+</div>
+
+<script is:inline>
+	(() => {
+		const slider = document.getElementById("ht-slider");
+		const valor = document.getElementById("ht-valor");
+		const nombre = document.getElementById("ht-nombre");
+		const visible = () => {
+			const grupo = document.documentElement.dataset.theme === "dark" ? "noche" : "dia";
+			return document.querySelector(`.hero-foto[data-grupo="${grupo}"].activa`);
+		};
+		const leer = () => {
+			const img = visible();
+			if (!img) return;
+			const pos = Math.round(Number.parseFloat(getComputedStyle(img).objectPosition.split(" ")[1]));
+			slider.value = pos;
+			valor.textContent = `${pos}%`;
+			nombre.textContent = (img.getAttribute("src") || img.dataset.src).replace("/", "");
+		};
+		slider.addEventListener("input", () => {
+			const img = visible();
+			const variable = document.documentElement.classList.contains("layout-clasico") ? "--pos-clasico" : "--pos";
+			img.style.setProperty(variable, `${slider.value}%`);
+			valor.textContent = `${slider.value}%`;
+		});
+		document.getElementById("ht-siguiente").addEventListener("click", () => {
+			document.dispatchEvent(new Event("hero-siguiente"));
+			setTimeout(leer, 800);
+		});
+		new MutationObserver(leer).observe(document.documentElement, { attributeFilter: ["data-theme", "class"] });
+		setInterval(leer, 1000);
+		leer();
+	})();
+</script>

@@ -1,0 +1,49 @@
+---
+// Prueba temporal: escala de todo el sitio, de 10% en 10%. Solo se muestra en `astro dev`.
+// Se guarda en este navegador para que se mantenga al cambiar de página.
+---
+
+<div
+	id="escala-panel"
+	class="fixed bottom-4 left-4 z-50 flex w-56 flex-col gap-2 rounded-lg border border-white/20 bg-black/75 p-3 text-xs text-white backdrop-blur"
+>
+	<p class="font-bold">Escala del sitio: <span id="escala-valor"></span></p>
+	<input id="escala-slider" max="150" min="50" step="10" type="range" />
+	<div class="flex justify-between text-white/60"><span>50%</span><span>100%</span><span>150%</span></div>
+	<button
+		id="escala-reset"
+		class="cursor-pointer rounded border border-white/30 px-2 py-1 hover:bg-white/10"
+		type="button"
+	>
+		Volver a 100% (la de ahora)
+	</button>
+</div>
+
+<script is:inline>
+	(() => {
+		const slider = document.getElementById("escala-slider");
+		const valor = document.getElementById("escala-valor");
+		const poner = (v, guardar) => {
+			slider.value = v;
+			valor.textContent = `${v}%`;
+			document.documentElement.style.fontSize = `${v}%`;
+			if (guardar) {
+				try {
+					localStorage.setItem("escala-prueba", String(v));
+				} catch {}
+			}
+		};
+		let inicial = 100;
+		try {
+			inicial = Number(localStorage.getItem("escala-prueba")) || 100;
+		} catch {}
+		poner(inicial, false);
+		slider.addEventListener("input", () => poner(Number(slider.value), true));
+		document.getElementById("escala-reset").addEventListener("click", () => {
+			try {
+				localStorage.removeItem("escala-prueba");
+			} catch {}
+			poner(100, false);
+		});
+	})();
+</script>

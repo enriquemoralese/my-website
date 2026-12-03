@@ -1,0 +1,183 @@
+---
+// Foto de portada de una página. La pone Base.astro detrás del header cuando la página la pide.
+import type { FotosHero } from "@/data/fotos";
+
+interface Props {
+	fotos: FotosHero;
+}
+
+const { fotos } = Astro.props;
+const noche = fotos.noche.length ? fotos.noche : fotos.dia;
+const todas = [
+	...fotos.dia.map((f, i) => ({ ...f, i, grupo: "dia" })),
+	...noche.map((f, i) => ({ ...f, i, grupo: "noche" })),
+];
+---
+
+<div id="hero" class="hero">
+	{
+		todas.map((f) => (
+			<img
+				alt=""
+				class:list={["hero-foto", `hero-${f.grupo}`, f.i === 0 && "activa"]}
+				data-grupo={f.grupo}
+				data-src={f.src}
+				style={`--pos: ${f.pos}%; --pos-clasico: ${f.posClasico ?? f.pos}%`}
+			/>
+		))
+	}
+	{import.meta.env.DEV && <div aria-hidden="true" class="hero-reticula" />}
+</div>
+<script is:inline>
+	// Corre mientras se arma la página, antes de pintarla: primero baja solo la foto del tema activo;
+	// la del otro tema se baja al terminar de cargar la página (o al cambiar de tema).
+	// Cada foto entra con fundido cuando termina de cargar, para que nunca se asome la del otro tema.
+	(() => {
+		const hero = document.currentScript.previousElementSibling;
+		const root = document.documentElement;
+		for (const img of hero.querySelectorAll(".hero-foto")) {
+			img.addEventListener("load", () => img.classList.add("cargada"));
+		}
+		const grupo = (oscuro) => (oscuro ? "noche" : "dia");
+		const cargar = (g, prioridad) => {
+			const img = hero.querySelector(`.hero-foto.activa[data-grupo="${g}"]`);
+			if (!img || img.getAttribute("src")) return;
+			if (prioridad) img.fetchPriority = "high";
+			img.src = img.dataset.src;
+		};
+		const oscuro = () => root.dataset.theme === "dark";
+		cargar(grupo(oscuro()), true);
+		addEventListener("load", () => cargar(grupo(!oscuro())));
+		new MutationObserver(() => cargar(grupo(oscuro()), true)).observe(root, { attributeFilter: ["data-theme"] });
+	})();
+</script>
+
+<style>
+	.hero {
+		position: absolute;
+		inset: 0;
+	}
+	/* sombras arriba y abajo para que se lea el texto blanco sobre la foto */
+	.hero::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 5;
+		pointer-events: none;
+		background:
+			linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 30%),
+			linear-gradient(to top, rgb(0 0 0 / 0.65), transparent 40%);
+	}
+	.hero-foto {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+		object-position: 50% var(--pos);
+		opacity: 0;
+		transition: opacity 600ms ease-in-out;
+	}
+	/* La de día activa siempre queda opaca debajo; la de noche aparece encima en modo oscuro */
+	.hero-dia {
+		z-index: 1;
+	}
+	.hero-noche {
+		z-index: 2;
+	}
+	.hero-dia.activa,
+	:global(html[data-theme="dark"]) .hero-noche.activa {
+		opacity: 1;
+	}
+	/* mientras no termina de cargar, la foto no se ve (luego entra con el fundido) */
+	.hero .hero-foto.activa:not(.cargada) {
+		opacity: 0;
+	}
+	/* La que entra en la rotación se dibuja encima de la que sale */
+	.hero-foto.entrando {
+		z-index: 3;
+	}
+	:global(html.layout-clasico) .hero-foto {
+		object-position: 50% var(--pos-clasico);
+	}
+	:global(html.layout-clasico) .hero::after {
+		display: none;
+	}
+	/* Retícula de tercios (tecla "f", solo en el servidor de prueba) */
+	.hero-reticula {
+		display: none;
+		position: absolute;
+		inset: 0;
+		z-index: 6;
+		pointer-events: none;
+	}
+	/* dos líneas verticales y dos horizontales, en los tercios */
+	.hero-reticula::before,
+	.hero-reticula::after {
+		content: "";
+		position: absolute;
+		border: 0 solid rgb(255 255 255 / 0.8);
+	}
+	.hero-reticula::before {
+		top: 0;
+		bottom: 0;
+		left: calc(100% / 3);
+		right: calc(100% / 3);
+		border-inline-width: 1px;
+	}
+	.hero-reticula::after {
+		left: 0;
+		right: 0;
+		top: calc(100% / 3);
+		bottom: calc(100% / 3);
+		border-block-width: 1px;
+	}
+	:global(html.reticula) .hero-reticula {
+		display: block;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hero-foto {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	const INTERVALO = 20_000;
+	const FUNDIDO = 600;
+
+	function siguiente() {
+		const grupo = document.documentElement.dataset.theme === "dark" ? "noche" : "dia";
+		const fotos = [...document.querySelectorAll<HTMLImageElement>(`.hero-foto[data-grupo="${grupo}"]`)];
+		if (fotos.length < 2) return;
+		const actual = fotos.find((f) => f.classList.contains("activa")) ?? fotos[0];
+		if (!actual) return;
+		const nueva = fotos[(fotos.indexOf(actual) + 1) % fotos.length];
+		if (!nueva) return;
+		if (!nueva.src && nueva.dataset.src) nueva.src = nueva.dataset.src;
+		nueva
+			.decode()
+			.catch(() => {})
+			.then(() => {
+				nueva.classList.add("entrando", "activa");
+				setTimeout(() => {
+					actual.classList.remove("activa");
+					nueva.classList.remove("entrando");
+				}, FUNDIDO);
+			});
+	}
+
+	setInterval(siguiente, INTERVALO);
+
+	// Tecla "f" (solo en el servidor de prueba): muestra u oculta la retícula de tercios sobre la foto
+	if (import.meta.env.DEV) {
+		document.addEventListener("keydown", (e) => {
+			if (e.key !== "f" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+			if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+			document.documentElement.classList.toggle("reticula");
+		});
+	}
+	// para el panel de prueba
+	document.addEventListener("hero-siguiente", siguiente);
+</script>

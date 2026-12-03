@@ -12,7 +12,7 @@
 		if (!meta) return;
 
 		const apply = () => {
-			meta.setAttribute("content", theme === "dark" ? "#1d1f21" : "#fbfbfb");
+			meta.setAttribute("content", theme === "dark" ? "#1c1917" : "#fbfbfb");
 		};
 
 		if (immediate) {
@@ -47,6 +47,15 @@
 
 	// initial setup
 	setTheme(getUserPref(), true);
+
+	// modo fotos reales del botón de tema (tecla "e", ver ThemeToggle.astro)
+	if (typeof localStorage !== "undefined" && localStorage.getItem("fotos-reales") === "1") {
+		document.documentElement.classList.add("fotos-reales");
+	}
+	// diseño anterior del home (tecla "r", ver src/pages/index.astro)
+	if (typeof localStorage !== "undefined" && localStorage.getItem("layout-clasico") === "1") {
+		document.documentElement.classList.add("layout-clasico");
+	}
 
 	// listen for pageshow event, browser restored page from bfcache
 	window.addEventListener("pageshow", (e) => {

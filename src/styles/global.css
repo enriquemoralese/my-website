@@ -72,7 +72,7 @@
 
 		&[data-theme="dark"] {
 			color-scheme: dark;
-			--color-global-bg: oklch(23.64% 0.0045 248);
+			--color-global-bg: #1c1917;
 			--color-global-text: oklch(83.54% 0 264);
 			--color-muted: oklch(70.7% 0.022 261.325);
 			--color-link: oklch(70.44% 0.1133 349);
@@ -138,4 +138,117 @@
 	--tw-prose-links: var(--color-global-text);
 	--tw-prose-quotes: var(--color-quote);
 	--tw-prose-th-borders: #666;
+}
+
+/* Foto de portada detrás del header (ver Base.astro y Hero.astro) */
+/* Sin rebote elástico al llegar al tope o al final; si el navegador lo hace igual, enseña oscuro en vez de blanco */
+html:not(.layout-clasico):has(.con-hero) {
+	overscroll-behavior-y: none;
+	background-color: #0f141b;
+}
+.con-hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100svh;
+}
+.con-hero.hero-media {
+	height: 60svh;
+	min-height: 380px;
+}
+html:not(.layout-clasico) .con-hero #main-header {
+	--color-accent: #fff;
+	--color-accent-2: #fff;
+}
+html:not(.layout-clasico) .con-hero #main-header :is(theme-toggle, mobile-button) {
+	color: #fff;
+}
+html:not(.layout-clasico) .con-hero #main-header .pf-trigger-btn {
+	--pf-text-muted: #fff;
+}
+.sobre-hero {
+	--color-accent: #fff;
+	--color-accent-2: #fff;
+	--color-global-text: #fff;
+	--color-link: #fff;
+	--color-muted: rgb(255 255 255 / 0.75);
+	color: #fff;
+}
+/* Modo "fondo": la foto cubre toda la página y el contenido va encima (Posts) */
+.con-hero.hero-fondo {
+	height: auto;
+}
+.con-hero.hero-fondo .hero::after {
+	background:
+		linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 30%),
+		linear-gradient(to top, rgb(0 0 0 / 0.75), transparent 70%);
+}
+html:not(.layout-clasico) .capa-fondo {
+	--color-accent: #fff;
+	--color-accent-2: #fff;
+	--color-global-text: #fff;
+	--color-link: #fff;
+	--color-muted: rgb(255 255 255 / 0.75);
+	color: #fff;
+}
+/* el header pegado a la foto no lleva margen; en "fondo" conserva el suyo y el contenido empieza arriba */
+html:not(.layout-clasico) .con-hero:not(.hero-fondo) #main-header {
+	margin-bottom: 0;
+}
+html:not(.layout-clasico) .capa-fondo footer {
+	padding-top: 2rem;
+}
+/* sombra suave para que el texto se lea sobre nubes y luces */
+html:not(.layout-clasico) .capa-fondo main {
+	text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+
+/* footer sobre la foto a pantalla completa (home) */
+html:not(.layout-clasico) .sobre-hero.footer-en-hero footer {
+	padding-top: 2rem;
+}
+/* en celular, el menú desplegable lleva fondo oscuro para que se lean los enlaces blancos */
+@media (max-width: 39.99rem) {
+	html:not(.layout-clasico) .con-hero #main-header nav {
+		background: rgb(0 0 0 / 0.85);
+		backdrop-filter: blur(8px);
+	}
+}
+/* espacio entre la foto y el contenido (el home lo trae en su primera sección) */
+html:not(.layout-clasico) .con-hero.clasico-sin-foto + div {
+	padding-top: 4rem;
+}
+/* el título va sobre la foto; en el contenido solo aparece sin foto o en el diseño anterior */
+html:not(.layout-clasico) .con-hero ~ * .solo-sin-hero {
+	display: none;
+}
+
+/* Diseño anterior (tecla "r") */
+html.layout-clasico .con-hero {
+	height: auto;
+	min-height: 0;
+}
+html.layout-clasico .con-hero .sobre-hero,
+html.layout-clasico .con-hero.clasico-sin-foto .hero {
+	display: none;
+}
+html.layout-clasico .con-hero.clasico-en-columna .hero {
+	position: relative;
+	order: 2;
+	width: calc(min(100%, 48rem) - 2rem);
+	height: 400px;
+	margin-inline: auto;
+}
+@media (min-width: 40rem) {
+	html.layout-clasico .con-hero.clasico-en-columna .hero {
+		width: calc(min(100%, 48rem) - 4rem);
+		height: 700px;
+	}
+}
+
+/* Tecla "g" (solo en el servidor de prueba): esconde los paneles de edición; el sitio queda igual */
+html.sin-paneles #ht-panel,
+html.sin-paneles #escala-panel,
+html.sin-paneles astro-dev-toolbar {
+	display: none;
 }

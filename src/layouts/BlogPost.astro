@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import { type CollectionEntry, render } from "astro:content";
 
 import Masthead from "@/components/blog/Masthead.astro";
@@ -17,9 +18,17 @@ const socialImage = ogImage ?? `/og-image/${post.id}.png`;
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
 const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime: string = remarkPluginFrontmatter.readingTime;
+// Si el post tiene portada, va como foto detrás del header
+const portada = post.data.coverImage
+	? await getImage({ src: post.data.coverImage.src, width: 2400 })
+	: undefined;
+const hero = portada
+	? { fotos: { dia: [{ src: portada.src, pos: 50 }], noche: [] }, altura: "media" as const }
+	: undefined;
 ---
 
 <BaseLayout
+	hero={hero}
 	meta={{
 		articleDate,
 		description,

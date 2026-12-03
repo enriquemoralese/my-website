@@ -1,19 +1,38 @@
 ---
 import BaseHead from "@/components/BaseHead.astro";
+import EscalaTester from "@/components/EscalaTester.astro";
+import Hero from "@/components/Hero.astro";
+import HeroTester from "@/components/HeroTester.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
+import type { FotosHero } from "@/data/fotos";
 import { siteConfig } from "@/site.config";
 import type { SiteMeta } from "@/types";
 
 interface Props {
 	meta: SiteMeta;
+	/** Foto de portada detrás del header. Lo que va encima de la foto entra por el slot "sobre-hero". */
+	hero?:
+		| {
+				fotos: FotosHero;
+				/**
+				 * "completa" llena la pantalla; "media" ocupa el 60%;
+				 * "fondo" cubre toda la página y el header, el contenido y el footer van encima
+				 */
+				altura: "completa" | "media" | "fondo";
+				/** Con la tecla "r" (diseño anterior): true deja la foto dentro de la columna; false la oculta */
+				enColumnaClasico?: boolean;
+		  }
+		| undefined;
 }
 
 const {
 	meta: { articleDate, description = siteConfig.description, ogImage, title },
+	hero,
 } = Astro.props;
+const columna = "mx-auto w-full max-w-3xl px-4 sm:px-8";
 ---
 
 <html class="scroll-smooth" lang={siteConfig.lang}>
@@ -22,14 +41,81 @@ const {
 		<ThemeProvider />
 	</head>
 	<body
-		class="bg-global-bg text-global-text mx-auto flex min-h-screen max-w-3xl flex-col overflow-x-hidden px-4 pt-16 font-mono text-sm font-normal antialiased sm:px-8"
+		class="bg-global-bg text-global-text overflow-x-hidden font-mono text-sm font-normal antialiased"
 	>
 		<SkipLink />
-		<Header />
-		<main id="main">
-			<slot />
-		</main>
-		<Footer />
+		{
+			hero && hero.altura !== "fondo" && (
+				<div
+					class:list={[
+						"con-hero",
+						`hero-${hero.altura}`,
+						hero.enColumnaClasico ? "clasico-en-columna" : "clasico-sin-foto",
+					]}
+				>
+					<Hero fotos={hero.fotos} />
+					<div class:list={[columna, "relative z-10 pt-16"]}>
+						<Header />
+					</div>
+					<div
+						class:list={[
+							columna,
+							"sobre-hero relative z-10 mt-auto",
+							hero.altura === "completa" ? "footer-en-hero" : "pb-10",
+						]}
+					>
+						<slot name="sobre-hero" />
+						{hero.altura === "completa" && <Footer />}
+					</div>
+				</div>
+			)
+		}
+		{
+			hero?.altura === "fondo" ? (
+				<div class="con-hero hero-fondo clasico-sin-foto">
+					<Hero fotos={hero.fotos} />
+					<div class:list={[columna, "capa-fondo relative z-10 flex min-h-svh flex-col pt-16"]}>
+						<Header />
+						<main id="main">
+							<slot />
+						</main>
+						<Footer />
+					</div>
+				</div>
+			) : (
+				<div class:list={[columna, "flex flex-col", !hero && "min-h-screen pt-16"]}>
+					{!hero && <Header />}
+					<main id="main">
+						<slot />
+					</main>
+					<div class:list={["mt-auto", hero?.altura === "completa" && "solo-sin-hero"]}>
+						<Footer />
+					</div>
+				</div>
+			)
+		}
+		{import.meta.env.DEV && hero && <HeroTester />}
+		{import.meta.env.DEV && <EscalaTester />}
+		<script>
+			// Tecla "r": alterna entre la foto de portada y el diseño anterior (menos al escribir en un campo)
+			document.addEventListener("keydown", (e) => {
+				if (e.key !== "r" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+				if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+				const clasico = document.documentElement.classList.toggle("layout-clasico");
+				try {
+					localStorage.setItem("layout-clasico", clasico ? "1" : "0");
+				} catch {}
+			});
+
+			// Tecla "g" (solo en el servidor de prueba): esconde o muestra los paneles de edición
+			if (import.meta.env.DEV) {
+				document.addEventListener("keydown", (e) => {
+					if (e.key !== "g" || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+					if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+					document.documentElement.classList.toggle("sin-paneles");
+				});
+			}
+		</script>
 		<script is:inline type="speculationrules">
 			{
 				"prefetch": [
