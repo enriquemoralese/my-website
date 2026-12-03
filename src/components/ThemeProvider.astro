@@ -52,8 +52,8 @@
 	if (typeof localStorage !== "undefined" && localStorage.getItem("fotos-reales") === "1") {
 		document.documentElement.classList.add("fotos-reales");
 	}
-	// diseño anterior del home (tecla "r", ver src/pages/index.astro)
-	if (typeof localStorage !== "undefined" && localStorage.getItem("layout-clasico") === "1") {
+	// Al abrir se ve el diseño original, sin foto de fondo; la tecla "r" cambia a la foto a pantalla completa (ver Base.astro)
+	if (typeof localStorage === "undefined" || localStorage.getItem("pantalla-completa") !== "1") {
 		document.documentElement.classList.add("layout-clasico");
 	}
 

@@ -97,13 +97,13 @@ const columna = "mx-auto w-full max-w-3xl px-4 sm:px-8";
 		{import.meta.env.DEV && hero && <HeroTester />}
 		{import.meta.env.DEV && <EscalaTester />}
 		<script>
-			// Tecla "r": alterna entre la foto de portada y el diseño anterior (menos al escribir en un campo)
+			// Tecla "r": alterna entre el diseño original y la foto de portada a pantalla completa (menos al escribir en un campo)
 			document.addEventListener("keydown", (e) => {
 				if (e.key !== "r" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
 				if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
 				const clasico = document.documentElement.classList.toggle("layout-clasico");
 				try {
-					localStorage.setItem("layout-clasico", clasico ? "1" : "0");
+					localStorage.setItem("pantalla-completa", clasico ? "0" : "1");
 				} catch {}
 			});
 
