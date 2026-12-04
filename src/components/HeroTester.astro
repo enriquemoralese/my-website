@@ -37,7 +37,7 @@
 			const pos = Math.round(Number.parseFloat(getComputedStyle(img).objectPosition.split(" ")[1]));
 			slider.value = pos;
 			valor.textContent = `${pos}%`;
-			nombre.textContent = (img.getAttribute("src") || img.dataset.src).replace("/", "");
+			nombre.textContent = img.dataset.nombre;
 		};
 		slider.addEventListener("input", () => {
 			const img = visible();

@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
-import type { FotosHero } from "@/data/fotos";
+import { type FotosHero, TAMANOS_HERO, versionesFoto } from "@/data/fotos";
 import { siteConfig } from "@/site.config";
 import type { SiteMeta } from "@/types";
 
@@ -33,12 +33,26 @@ const {
 	hero,
 } = Astro.props;
 const columna = "mx-auto w-full max-w-3xl px-4 sm:px-8";
+// La primera foto de día se pide desde el <head> para que baje sin esperar al script de Hero.astro
+const precarga = hero?.fotos.dia[0] ? await versionesFoto(hero.fotos.dia[0]) : undefined;
 ---
 
 <html class="scroll-smooth" lang={siteConfig.lang}>
 	<head>
 		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
 		<ThemeProvider />
+		{
+			precarga && (
+				<link
+					as="image"
+					fetchpriority="high"
+					href={precarga.src}
+					imagesizes={TAMANOS_HERO}
+					imagesrcset={precarga.srcset}
+					rel="preload"
+				/>
+			)
+		}
 	</head>
 	<body
 		class="bg-global-bg text-global-text overflow-x-hidden font-mono text-sm font-normal antialiased"

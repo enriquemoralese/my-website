@@ -1,6 +1,6 @@
 ---
 // Foto de portada de una página. La pone Base.astro detrás del header cuando la página la pide.
-import type { FotosHero } from "@/data/fotos";
+import { type FotosHero, TAMANOS_HERO, versionesFoto } from "@/data/fotos";
 
 interface Props {
 	fotos: FotosHero;
@@ -8,10 +8,12 @@ interface Props {
 
 const { fotos } = Astro.props;
 const noche = fotos.noche.length ? fotos.noche : fotos.dia;
-const todas = [
-	...fotos.dia.map((f, i) => ({ ...f, i, grupo: "dia" })),
-	...noche.map((f, i) => ({ ...f, i, grupo: "noche" })),
-];
+const todas = await Promise.all(
+	[
+		...fotos.dia.map((f, i) => ({ ...f, i, grupo: "dia" })),
+		...noche.map((f, i) => ({ ...f, i, grupo: "noche" })),
+	].map(async (f) => ({ ...f, ...(await versionesFoto(f)), nombre: f.src.src.split("/").pop()?.split("?")[0] })),
+);
 ---
 
 <div id="hero" class="hero">
@@ -21,7 +23,11 @@ const todas = [
 				alt=""
 				class:list={["hero-foto", `hero-${f.grupo}`, f.i === 0 && "activa"]}
 				data-grupo={f.grupo}
+				data-nombre={f.nombre}
 				data-src={f.src}
+				data-srcset={f.srcset}
+				decoding="async"
+				sizes={TAMANOS_HERO}
 				style={`--pos: ${f.pos}%; --pos-clasico: ${f.posClasico ?? f.pos}%`}
 			/>
 		))
@@ -43,6 +49,7 @@ const todas = [
 			const img = hero.querySelector(`.hero-foto.activa[data-grupo="${g}"]`);
 			if (!img || img.getAttribute("src")) return;
 			if (prioridad) img.fetchPriority = "high";
+			img.srcset = img.dataset.srcset;
 			img.src = img.dataset.src;
 		};
 		const oscuro = () => root.dataset.theme === "dark";
@@ -156,7 +163,10 @@ const todas = [
 		if (!actual) return;
 		const nueva = fotos[(fotos.indexOf(actual) + 1) % fotos.length];
 		if (!nueva) return;
-		if (!nueva.src && nueva.dataset.src) nueva.src = nueva.dataset.src;
+		if (!nueva.getAttribute("src") && nueva.dataset.src) {
+			nueva.srcset = nueva.dataset.srcset ?? "";
+			nueva.src = nueva.dataset.src;
+		}
 		nueva
 			.decode()
 			.catch(() => {})
